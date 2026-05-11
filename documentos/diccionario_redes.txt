@@ -1,0 +1,40 @@
+1. Servidor: Computadora que provee recursos o servicios a otras en la red.
+2. Cliente: Dispositivo que pide y consume servicios de un servidor.
+3. Switch: Dispositivo de red que conecta equipos en una LAN de manera local.
+4. Router: Dispositivo que reenvía paquetes de datos entre diferentes redes informáticas.
+5. Firewall: Sistema de seguridad de red que controla el tráfico según reglas.
+6. IP Pública: Identificador único de un dispositivo visto en toda la internet global.
+7. IP Privada: Dirección interna en una red que no es ruteable desde internet.
+8. DNS: Servicio que convierte nombres de dominio legibles en direcciones IP.
+9. DHCP: Protocolo para asignar automáticamente una IP a equipos de una red.
+10. LAN: Red de Área Local en un espacio geográfico pequeño (edificio).
+11. WAN: Red de Área Amplia, como internet, abarcando grandes distancias.
+12. VPN: Conexión cifrada a través de la red para simular estar localmente conectado.
+13. MAC Address: Dirección física única de cada tarjeta de red insertada de fábrica.
+14. Proxy: Intermediario que gestiona las peticiones de los equipos de una red hacia el exterior.
+15. Ping: Mide la latencia comprobando si otro host en la red está vivo o encendido y a qué velocidad asincrona regresa.
+16. Gateway: Puerta de enlace por defecto usada para comunicarse al internet y exterior.
+17. TCP: Protocolo orientado a la conexión y fiable usado en la web general.
+18. UDP: Protocolo ágil y rápido usado en streaming que no comprueba integridad perfecta de datos y omite errores.
+19. Subred: Porción o partición en la que se divide una red principal para organización o limitación local.
+20. Máscara de red: Combina un valor bitwise que define el rango de IPs para identificar si los hosts están en la misma LAN.
+21. HTTP: Protocolo no cifrado transfiere de manera simple hipertextos e información básica de internet.
+22. HTTPS: Variante segura y encriptada del protocolo web usando cifrados SSL TLS.
+23. Carga Útil (Payload): Los datos útiles e información final dentro de un paquete enviado.
+24. Puerto: Endpoint lógico que la computadora utiliza a nivel software apuntando a servicios y protocolos.
+25. IPv4: Sistema numérico de arquitectura 32 bits de direcciones web.
+26. IPv6: Siguiente protocolo numérico web a 128 bits más seguro y holgado y numeroso globalmente frente a su versión antigua obsoleta prontamente pronto extinta agotada agotamiento inminente obsoleto versión anterior saturada extirpable rebaso global abarcativo finito numeroso limitante numeroso superada excedida obsoleta pasada previa versión 4.
+27. Nodo: Cada uno de los equipos activos conectándose e interactuando y enraizados al árbol y gráfico y conectividad a la red.
+28. Datacenter: Recinto o galpón estructurado que aloja servidores en refrigeración y respaldo eléctrico global sin cortes.
+29. Topología Estrella: Diagrama y diseño conectando a todos vía hub o switch central físicamente convergente al medio uniendo radialmente el espectro y mapa en sí mismo físicamente estructurada así por conveniencia y orden jerárquico lógico de cableado estándar.
+30. V-LAN: Red local virtual y lógica independiente de la ubicación y topología o jerarquía del hardware, se configura por software dentro de aparatos compatibles modernos de red general.
+31. Cable UTP: Cordón de cobre común retorcido pares múltiples usado a nivel de transmisión física ethernet interior corto e intermediario en infraestructuras y domótica local.
+32. Fibra Óptica: Haz o conducto guiando emisión de luz para redes sin interferencia alta velocidad y muy baja caída de paquete transmisiva transparente lejana transcontinental.
+33. Broadcast: Difusión a general por y todo equipo dentro la limitante local inundando un espacio limitado como un saludo inicial interrogando dónde encontrar equis ruta.
+34. Unicast: Canal direccional puro comunicante entre exclusivamente emisor solitario a y receptor particular con único número a responder bidireccionalmente aislados ambos a este fin específico.
+35. Multicast: Emisión especial enviando la copia única que de forma selecta es tomada y solo por un nicho en subscripción interesados pre apuntados.
+36. AP (Access Point): Un enrutador transmisor o de acceso inalámbrico o vía ondas radiadas uniendo los portátiles a internet central o troncal principal de cobre Ethernet físico existente.
+37. SSO (Single Sign-On): Protocolo servidor usado integrando múltiples validaciones centralizadas posibilitando logueo una pura o iterada primera y simple unificada única vez para todo el abanico corporativo existente interno logico.
+38. Cifrado: Técnica informática transformando un documento en algo ilegible algorítmicamente mediante contraseñas a quienes descorran validamente el túnel a texto simple crudo nuevamente.
+39. SSH: Consola segura servidor remoto cifrado control administrado de línea comandos sin exposición a captura de atacantes espías interceptando localmente.
+40. Backup: Técnica crucial redituable corporativa duplicando base de datos a espacio geográfico o nube aislado del siniestro en producción normal cotidiana y primaria activa actual constante regular continua persistente temporalmente espaciada redundante continua y estáticamente cíclica iterativa perpetua cíclicamente iteradamente permanentemente a menudo y rígidamente agendada controlada cronológicamente temporal planificadamente constante recurrente frecuentemente.

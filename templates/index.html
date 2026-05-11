@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG FAISS Chat</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 350px; gap: 20px; }
+        .card { background: var(--card-bg); border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); padding: 20px; }
+        h1, h2, h3 { margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9em; }
+        select, input[type="number"], input[type="text"] { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px; box-sizing: border-box; }
+        button { background: var(--primary); color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: 600; transition: background 0.2s; }
+        button:hover { background: #1d4ed8; }
+        button:disabled { background: #94a3b8; cursor: not-allowed; }
+        
+        .chat-history { height: 400px; overflow-y: auto; border: 1px solid var(--border); border-radius: 4px; padding: 10px; margin-bottom: 15px; background: #f1f5f9;}
+        .message { margin-bottom: 15px; padding: 12px; border-radius: 8px; max-width: 85%; }
+        .msg-user { background: var(--primary); color: white; margin-left: auto; border-bottom-right-radius: 0; }
+        .msg-bot { background: white; border: 1px solid var(--border); border-bottom-left-radius: 0; }
+        
+        .input-group { display: flex; gap: 10px; }
+        
+        .chunk { background: #f1f5f9; padding: 10px; border-left: 3px solid var(--primary); margin-bottom: 10px; border-radius: 0 4px 4px 0; font-size: 0.85em;}
+        .chunk-meta { font-weight: 600; color: #475569; margin-bottom: 5px; display: flex; justify-content: space-between;}
+        .chunk-dist { background: #e2e8f0; padding: 2px 6px; border-radius: 10px; font-size: 0.8em; }
+        
+        #loader { display: none; text-align: center; margin-top: 10px; font-weight: 600; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="card">
+            <h1>RAG Semántico con FAISS</h1>
+            <p style="font-size:0.9em; color:#64748b;">Pregunta sobre los documentos almacenados.</p>
+            
+            <div class="chat-history" id="chatHistory">
+            </div>
+            
+            <form id="chatForm">
+                <div class="input-group">
+                    <input type="text" id="questionInput" placeholder="Escribe tu pregunta aquí..." required autocomplete="off">
+                    <button type="submit" id="sendBtn" style="width:100px;">Enviar</button>
+                </div>
+            </form>
+            <div id="loader">Consultando base vectorial y generando respuesta...</div>
+        </div>
+
+        <div>
+            <div class="card" style="margin-bottom: 20px;">
+                <h2>⚙️ Parámetros (Reto Final)</h2>
+                
+                <div class="form-group">
+                    <label for="modelSelect">Modelo de Embeddings:</label>
+                    <select id="modelSelect">
+                        <option value="model_1|all-MiniLM-L6-v2">all-MiniLM-L6-v2 (Rápido, general)</option>
+                        <option value="model_2|paraphrase-multilingual-MiniLM-L12-v2">paraphrase-multilingual-MiniLM-L12-v2 (Mejor en Español)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="topKInput">Top-K (Chunks a recuperar):</label>
+                    <input type="number" id="topKInput" min="1" max="10" value="3">
+                </div>
+                
+                <div class="form-group">
+                    <label for="maxTokensInput">Max Tokens (80 a 200):</label>
+                    <input type="number" id="maxTokensInput" min="80" max="200" value="100">
+                </div>
+                <p style="font-size:0.8em; color:#64748b; margin:0;">Modifica estos valores antes de hacer tu pregunta para experimentar.</p>
+            </div>
+
+            <div class="card" id="chunksContainerCard" style="display: none; height: 350px; overflow-y: auto;">
+                <h2>🔍 Contexto Recuperado (FAISS)</h2>
+                <div id="chunksList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatForm = document.getElementById('chatForm');
+        const questionInput = document.getElementById('questionInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatHistory = document.getElementById('chatHistory');
+        const loader = document.getElementById('loader');
+        const modelSelect = document.getElementById('modelSelect');
+        const topKInput = document.getElementById('topKInput');
+        const maxTokensInput = document.getElementById('maxTokensInput');
+        
+        const chunksContainerCard = document.getElementById('chunksContainerCard');
+        const chunksList = document.getElementById('chunksList');
+
+        function addMessage(text, isUser = false) {
+            const div = document.createElement('div');
+            div.className = `message ${isUser ? 'msg-user' : 'msg-bot'}`;
+            div.innerHTML = text.replace(/\n/g, '<br>');
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function renderChunks(chunks) {
+            chunksContainerCard.style.display = 'block';
+            chunksList.innerHTML = '';
+            
+            if (!chunks || chunks.length === 0) {
+                chunksList.innerHTML = '<p style="font-size:0.9em;">No se recuperó contexto.</p>';
+                return;
+            }
+
+            chunks.forEach((chunk, index) => {
+                const div = document.createElement('div');
+                div.className = 'chunk';
+                div.innerHTML = `
+                    <div class="chunk-meta">
+                        <span>📄 ${chunk.filename} (Top ${index+1})</span>
+                        <span class="chunk-dist" title="Distancia L2 (menor es mejor)">Dist: ${chunk.distance.toFixed(4)}</span>
+                    </div>
+                    <div>${chunk.text}</div>
+                `;
+                chunksList.appendChild(div);
+            });
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            questionInput.value = '';
+            sendBtn.disabled = true;
+            loader.style.display = 'block';
+            
+            addMessage(question, true);
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: question,
+                        top_k: topKInput.value,
+                        model: modelSelect.value,
+                        max_tokens: maxTokensInput.value
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Error desconocido del servidor');
+                }
+                
+                addMessage(data.response, false);
+                renderChunks(data.chunks);
+                
+            } catch (err) {
+                addMessage('❌ Error: ' + err.message, false);
+            } finally {
+                sendBtn.disabled = false;
+                loader.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
