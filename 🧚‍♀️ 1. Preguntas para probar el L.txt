@@ -1,0 +1,19 @@
+🧚‍♀️ 1. Preguntas para probar el Lore (La nueva información que añadimos)
+Hazle estas preguntas para ver cómo busca en los documentos grandes y te redacta respuestas súper completas:
+
+"¿Quién es Flora, de dónde viene y quién es su novio?"
+"Explícame cómo consiguen las hadas la transformación Enchantix y para qué sirve."
+"¿Cuál es la diferencia entre la escuela de Alfea y Torre Nubosa?"
+"Háblame sobre Domino y qué le pasó al planeta de Bloom."
+🛠️ 2. Preguntas para probar el "Preprocesado" (Corrección de errores)
+Recuerda que le enseñamos a tu código a corregir faltas de ortografía a escondidas. Escribe esto tal cual con las faltas de ortografía para ver cómo el sistema lo limpia antes de enviarlo:
+
+"¿quien es blum?" (El código lo cambiará a "bloom").
+"cuentame la historia de layla y su enchantis" (Lo cambiará a "aisha" y "enchantix").
+"ayuda, no funksiona mi ruter" (Lo cambiará a "funciona mi router" y como no tiene nada que ver con magia, escalará).
+🚨 3. Preguntas para probar el "Escalado a Humano" (Para el profesor)
+El profesor quiere ver que si el chatbot no sabe algo o es de soporte técnico normal, admita que no lo sabe y te pase con un agente. Pregúntale cosas de las que no tiene datos en los textos .txt:
+
+"¿Cómo configuro la IP de mi ordenador?"
+"¿Quién es Goku?"
+"¿Qué tiempo va a hacer mañana en Madrid?"

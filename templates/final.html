@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enciclopedia Alfea | Winx Club AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #d946ef;
+            --primary-hover: #c026d3;
+            --bg: #2e1065;
+            --card-bg: #4c1d95;
+            --text: #fdf4ff;
+            --text-muted: #d8b4fe;
+            --border: #7e22ce;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --user-msg: #d946ef;
+            --bot-msg: #5b21b6;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            padding: 20px; 
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .layout { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            display: grid; 
+            grid-template-columns: 1fr 400px; 
+            gap: 24px; 
+            height: calc(100vh - 40px);
+        }
+
+        .panel { 
+            background: var(--card-bg); 
+            border-radius: 16px; 
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3); 
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        h1, h2 { margin: 0; font-weight: 600; }
+        h1 { font-size: 1.5rem; color: #fff; display: flex; align-items: center; gap: 10px; }
+        h2 { font-size: 1.25rem; }
+        .subtitle { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+        /* Chat Section */
+        .chat-history { 
+            flex-grow: 1;
+            overflow-y: auto; 
+            padding: 20px; 
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message { 
+            padding: 14px 18px; 
+            border-radius: 12px; 
+            max-width: 80%; 
+            line-height: 1.5;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-user { 
+            background: var(--user-msg); 
+            color: white; 
+            margin-left: auto; 
+            border-bottom-right-radius: 4px; 
+        }
+
+        .msg-bot { 
+            background: var(--bot-msg); 
+            color: var(--text);
+            margin-right: auto; 
+            border-bottom-left-radius: 4px; 
+            border: 1px solid var(--border);
+        }
+
+        .msg-system {
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            margin: 0 auto;
+            text-align: center;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-group { 
+            display: flex; 
+            gap: 12px; 
+        }
+
+        input[type="text"] { 
+            flex-grow: 1;
+            padding: 14px 16px; 
+            background: #0f172a;
+            border: 1px solid var(--border); 
+            border-radius: 10px; 
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 0 24px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            font-family: inherit;
+            transition: all 0.2s; 
+        }
+
+        button:hover:not(:disabled) { 
+            background: var(--primary-hover); 
+            transform: translateY(-1px);
+        }
+
+        button:disabled { 
+            background: var(--border); 
+            color: var(--text-muted);
+            cursor: not-allowed; 
+        }
+
+        /* Sidebar */
+        .sidebar-content {
+            padding: 20px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .status-card {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+        }
+
+        .status-row:last-child { margin-bottom: 0; }
+        
+        .status-label { color: var(--text-muted); }
+        .status-value { font-weight: 600; }
+        
+        .badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.1);
+            color: #818cf8;
+        }
+
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: #fbbf24; }
+
+        .chunk { 
+            background: #0f172a; 
+            padding: 14px; 
+            border-left: 3px solid var(--primary); 
+            margin-bottom: 12px; 
+            border-radius: 0 8px 8px 0; 
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chunk-meta { 
+            font-weight: 600; 
+            color: #818cf8; 
+            margin-bottom: 8px; 
+            display: flex; 
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chunk-dist { 
+            background: rgba(255, 255, 255, 0.1); 
+            padding: 2px 8px; 
+            border-radius: 10px; 
+            font-size: 0.75rem; 
+            color: #94a3b8;
+        }
+
+        #loader { 
+            display: none; 
+            font-size: 0.875rem; 
+            color: var(--text-muted);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot-flashing {
+            position: relative;
+            width: 6px;
+            height: 6px;
+            border-radius: 5px;
+            background-color: var(--primary);
+            color: var(--primary);
+            animation: dot-flashing 1s infinite linear alternate;
+            animation-delay: 0.5s;
+        }
+        .dot-flashing::before, .dot-flashing::after {
+            content: '';
+            display: inline-block;
+            position: absolute;
+            top: 0;
+            width: 6px;
+            height: 6px;
+            border-radius: 5px;
+            background-color: var(--primary);
+            color: var(--primary);
+            animation: dot-flashing 1s infinite alternate;
+        }
+        .dot-flashing::before {
+            left: -10px;
+            animation-delay: 0s;
+        }
+        .dot-flashing::after {
+            left: 10px;
+            animation-delay: 1s;
+        }
+
+        @keyframes dot-flashing {
+            0% { background-color: var(--primary); }
+            50%, 100% { background-color: rgba(99, 102, 241, 0.2); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body>
+
+    <div class="layout">
+        
+        <!-- MAIN CHAT PANEL -->
+        <div class="panel">
+            <div class="panel-header">
+                <h1>✨ Enciclopedia Mágica de Alfea</h1>
+                <div class="subtitle">Pregunta lo que quieras sobre el Club Winx y la Dimensión Mágica</div>
+            </div>
+            
+            <div class="chat-history" id="chatHistory">
+                <div class="message msg-bot">
+                    ¡Hola, hada! 🧚‍♀️ Soy el Archivo Mágico de Alfea. ¿Sobre qué transformación, personaje o reino quieres investigar hoy?
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <div id="loaderContainer" style="display: none; margin-bottom: 15px;">
+                    <div id="loader"><div class="dot-flashing" style="margin-left:15px; margin-right:15px;"></div> Consultando los libros mágicos...</div>
+                </div>
+                <form id="chatForm">
+                    <div class="input-group">
+                        <input type="text" id="questionInput" placeholder="Ej. ¿Cómo obtiene Bloom su Enchantix?" required autocomplete="off">
+                        <button type="submit" id="sendBtn">Enviar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SIDEBAR METADATA -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>🔮 Panel de Hechizos (Debug)</h2>
+                <div class="subtitle">Vista interna del sistema RAG</div>
+            </div>
+
+            <div class="sidebar-content">
+                
+                <div class="status-card" style="background: rgba(0,0,0,0.2);">
+                    <div class="status-row">
+                        <span class="status-label">Aura detectada:</span>
+                        <span class="status-value" id="intentBadge"><span class="badge">N/A</span></span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-label">Hechizo Preprocesado:</span>
+                        <span class="status-value" id="cleanInputLabel" style="font-style: italic; font-weight: normal; color: var(--text-muted);">-</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-label">Estado del conocimiento:</span>
+                        <span class="status-value" id="escalationBadge"><span class="badge">Esperando</span></span>
+                    </div>
+                </div>
+
+                <h3>🔍 Pergaminos (FAISS Chunks)</h3>
+                <div id="chunksList">
+                    <p style="color: var(--text-muted); font-size: 0.875rem;">Formula una pregunta mágica para revelar los textos antiguos.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const chatForm = document.getElementById('chatForm');
+        const questionInput = document.getElementById('questionInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatHistory = document.getElementById('chatHistory');
+        const loaderContainer = document.getElementById('loaderContainer');
+        const chunksList = document.getElementById('chunksList');
+        
+        const intentBadge = document.getElementById('intentBadge');
+        const cleanInputLabel = document.getElementById('cleanInputLabel');
+        const escalationBadge = document.getElementById('escalationBadge');
+
+        function addMessage(text, type = 'bot') {
+            const div = document.createElement('div');
+            if(type === 'user') {
+                div.className = 'message msg-user';
+            } else if(type === 'system') {
+                div.className = 'message msg-system';
+            } else {
+                div.className = 'message msg-bot';
+            }
+            
+            div.innerHTML = text.replace(/\n/g, '<br>');
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function renderChunks(chunks) {
+            chunksList.innerHTML = '';
+            
+            if (!chunks || chunks.length === 0) {
+                chunksList.innerHTML = '<p style="color: var(--text-muted); font-size: 0.875rem;">No se recuperó contexto.</p>';
+                return;
+            }
+
+            chunks.forEach((chunk, index) => {
+                const div = document.createElement('div');
+                div.className = 'chunk';
+                div.innerHTML = `
+                    <div class="chunk-meta">
+                        <span>📄 ${chunk.filename}</span>
+                        <span class="chunk-dist">Dist: ${chunk.distance.toFixed(3)}</span>
+                    </div>
+                    <div>${chunk.text}</div>
+                `;
+                chunksList.appendChild(div);
+            });
+        }
+
+        function updateDiagnostics(data) {
+            // Intencion
+            let intentColor = data.intencion === 'dimensión_mágica' ? 'badge' : 'badge badge-warning';
+            intentBadge.innerHTML = `<span class="${intentColor}">${data.intencion.replace('_', ' ').toUpperCase()}</span>`;
+            
+            // Input limpio
+            cleanInputLabel.textContent = `"${data.input_limpio}"`;
+            
+            // Escalado
+            if(data.escalado) {
+                escalationBadge.innerHTML = `<span class="badge" style="background: rgba(239, 68, 68, 0.1); color: #f87171;">ESCALADO A FARAGONDA</span>`;
+            } else {
+                escalationBadge.innerHTML = `<span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #34d399;">RESUELTO POR EL ARCHIVO</span>`;
+            }
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            questionInput.value = '';
+            sendBtn.disabled = true;
+            loaderContainer.style.display = 'block';
+            
+            addMessage(question, 'user');
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: question,
+                        top_k: 3,
+                        model: "model_2|paraphrase-multilingual-MiniLM-L12-v2"
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Error del servidor');
+                }
+                
+                if(data.escalado) {
+                    addMessage(data.response, 'bot');
+                    addMessage('⚠️ El archivo mágico no encontró respuestas. Faragonda revisará este caso.', 'system');
+                } else {
+                    addMessage(data.response, 'bot');
+                }
+                
+                renderChunks(data.chunks);
+                updateDiagnostics(data);
+                
+            } catch (err) {
+                addMessage('❌ Error de conexión: ' + err.message, 'system');
+            } finally {
+                sendBtn.disabled = false;
+                loaderContainer.style.display = 'none';
+                questionInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
